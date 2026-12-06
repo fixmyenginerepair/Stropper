@@ -5,6 +5,10 @@ import { base44 } from '@/api/base44Client';
 import ClassicPageList from '@/components/classic/ClassicPageList';
 import ArchiveRegister from '@/components/classic/ArchiveRegister';
 import ArchiveItemForm from '@/components/classic/ArchiveItemForm';
+import { Image } from '@/components/ui/image';
+
+const BANNER_IMAGE =
+  'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/11338a08c384001279a59e513deaab61_generated_image.png';
 
 export default function ClassicStropper() {
   const [items, setItems] = useState([]);
@@ -56,36 +60,51 @@ export default function ClassicStropper() {
   return (
     <div>
       <section className="bg-navy text-white">
-        <div className="archive-container max-w-4xl py-12 sm:py-16">
-          <p className="eyebrow text-white/55">Part of the record</p>
-          <h1 className="mt-3 font-heading text-[1.9rem] font-bold leading-tight sm:mt-4 sm:text-[3rem]">
-            Classic Stropper
-          </h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-white/70">
-            The site as Tom Willard built it: hand-written PHP over a MySQL database and thirty years
-            of collecting. His pages are rebuilt here from his own code — the same layout, colours,
-            search and lists — reading the live collection.
-          </p>
-          <a
-            href="/classic-site/stropper_index_main.html?querytype=back"
-            className="mt-7 inline-flex items-center gap-2 rounded-lg bg-oxblood px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-oxblood-dark"
+        <div className="archive-container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
+          <div>
+            <p className="eyebrow text-white/55">Part of the record</p>
+            <h1 className="mt-3 font-heading text-[1.9rem] font-bold leading-tight sm:mt-4 sm:text-[3rem]">
+              Classic Stropper
+            </h1>
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-white/70">
+              The site as Tom Willard built it: hand-written PHP over a MySQL database and thirty years
+              of collecting. His pages are rebuilt here from his own code — the same layout, colours,
+              search and lists — reading the live collection.
+            </p>
+            <a
+              href="/classic-site/stropper_index_main.html?querytype=back"
+              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-oxblood px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-oxblood-dark"
+            >
+              Open the original Stropper.com
+            </a>
+            <dl className="mt-9 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/15 pt-7">
+              <div>
+                <dt className="eyebrow text-white/45">Items in the classic database</dt>
+                <dd className="mt-1 font-heading text-2xl font-bold">1,906</dd>
+              </div>
+              <div>
+                <dt className="eyebrow text-white/45">Built with</dt>
+                <dd className="mt-1 font-heading text-2xl font-bold">PHP · MySQL</dd>
+              </div>
+              <div>
+                <dt className="eyebrow text-white/45">Preserved</dt>
+                <dd className="mt-1 font-heading text-2xl font-bold">Read-only</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div
+            data-no-zoom
+            className="relative h-[240px] overflow-hidden rounded-[12px] sm:h-[320px] lg:h-[400px]"
           >
-            Open the original Stropper.com
-          </a>
-          <dl className="mt-9 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/15 pt-7">
-            <div>
-              <dt className="eyebrow text-white/45">Items in the classic database</dt>
-              <dd className="mt-1 font-heading text-2xl font-bold">1,906</dd>
-            </div>
-            <div>
-              <dt className="eyebrow text-white/45">Built with</dt>
-              <dd className="mt-1 font-heading text-2xl font-bold">PHP · MySQL</dd>
-            </div>
-            <div>
-              <dt className="eyebrow text-white/45">Preserved</dt>
-              <dd className="mt-1 font-heading text-2xl font-bold">Read-only</dd>
-            </div>
-          </dl>
+            <Image
+              src={BANNER_IMAGE}
+              alt="A leather strop hanging from a brass hook beside a straight razor and shaving mug"
+              className="h-full w-full object-cover"
+              fittingType="fill"
+            />
+            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/20" />
+          </div>
         </div>
       </section>
 
