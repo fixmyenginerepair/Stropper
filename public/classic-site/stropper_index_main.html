@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Razor Sharpeners and Stroppers</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="DESCRIPTION" content="Discription and pictures of collectable razor sharpeners, stroppers and hones.">
+<meta name="KEYWORDS" content="razor sharpener,razor sharpeners,blade sharpeners,stropper,stroppers,strop,strops,hone,hones,safety razor,safety razors,straight razor,straight razors.">
+<meta name="AUTHOR" content="twillard@stropper.com">
+<meta name="OWNER" content="Tom Willard">
+<link rel="stylesheet" href="classic.css">
+<style>
+/* thumbnails sit in his 100 x 120 frames */
+.child img { max-width: 96px; max-height: 92px; display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div id="classic-header"></div>
+
+<table class="center">
+	<tr class="tr3">
+		<td class="td2">Select a query by entering a search word or selecting from the drop down menus. 'Days' provides the period for viewing last site updates. Any combination may be entered. The result will be an 'AND' operation of the entries. No entries defaults to entire list.</td>
+	</tr>
+</table>
+<form name="form1" method="get" action="stropper_index_main.html">
+<input type="hidden" name="querytype" value="back">
+<table class="center">
+  	<tr class="tr1">
+          <td class="td2">
+          		<br>Enter Search Word, Letter from Drop Down<br>or Leave Blank<br>
+		        <input type=text name="select1">
+		        <select class='selectalpha' name="select2">
+                  <option> </option>
+                  <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+                  <option>F</option><option>G</option><option>H</option><option>I</option><option>J</option>
+                  <option>K</option><option>L</option><option>M</option><option>N</option><option>O</option>
+                  <option>P</option><option>Q</option><option>R</option><option>S</option><option>T</option>
+                  <option>U</option><option>V</option><option>W</option><option>X</option><option>Y</option>
+                  <option>Z</option>
+                </select>
+            </td>
+           	<td class="td2">Select Country from Drop Down List<br>or Leave Blank<br>
+                <select name="select3">
+                  <option> </option>
+                  <option>Argentina</option>
+                  <option>Australia</option>
+                  <option>Austria</option>
+                  <option>Brazil</option>
+                  <option>Canada</option>
+                  <option>Czechoslovakia</option>
+                  <option>Denmark</option>
+                  <option>England</option>
+                  <option>France</option>
+                  <option>Germany</option>
+                  <option>Holland</option>
+                  <option>Hungary</option>
+                  <option>Italy</option>
+                  <option>Japan</option>
+                  <option>Netherland</option>
+                  <option>Norway</option>
+                  <option>Other</option>
+                  <option>Poland</option>
+                  <option>Russia</option>
+                  <option>Spain</option>
+                  <option>Sweden</option>
+                  <option>Switzerland</option>
+                  <option>Unknown</option>
+                  <option>USA</option>
+                </select>
+            </td>
+           	<td class="td2">Select Type from Drop Down List<br>or Leave Blank<br>
+                <select class='selecttype' name='select4'>
+				  <option> </option>
+                  <option>Allegro Type</option>
+                  <option>Auto Strop</option>
+                  <option>Barber</option>
+                  <option>Rotary Belt</option>
+                  <option>Accessories</option>
+                  <option>Blade Holder &amp; Hone</option>
+                  <option>Blade Holder</option>
+                  <option>Blades</option>
+                  <option>Circular</option>
+                  <option>Edge-Bak</option>
+                  <option>Electric</option>
+                  <option>Handle-like Ingersoll</option>
+                  <option>Handle-like Valet</option>
+                  <option>Hone-Carborundum</option>
+                  <option>Hone-Glass/Other</option>
+                  <option>Machine-Pull Handles</option>
+                  <option>Magnetic</option>
+                  <option>Marbles-Bearings</option>
+                  <option>Marvel</option>
+                  <option>Other</option>
+                  <option>Pull String</option>
+                  <option>Rollers-1</option>
+                  <option>Rollers-2</option>
+                  <option>Rollers-3</option>
+                  <option>Rollers-4</option>
+                  <option>Rotary Belt</option>
+                  <option>Safety Razor</option>
+                  <option>Set</option>
+                  <option>Shake Sharp</option>
+                  <option>Shaving Stand</option>
+                  <option>Straight Razor</option>
+                  <option>Strop</option>
+                  <option>Unknown</option>
+                </select>
+          </td>
+          <td class="td2">Enter Member ID<br>or Leave Blank<br>
+		        <input type=text name="select5">
+		  </td>
+		  <td class="td2">Select Rarity from Drop Down<br>or Leave Blank<br>
+		                  <select class='selectdays' name="select6">
+		                    <option> </option>
+		                    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+		                    <option>6</option><option>7</option><option>8</option><option>9</option><option>T</option>
+		                  </select>
+          </td>
+          <td class="td2">Submit<br><br>
+                <input type="submit" value="Submit">
+          </td>
+	</tr>
+</table>
+</form>
+
+<table class="center">
+	<tr class="tr3">
+		<td class="td2">RESULTS OF SEARCH:&nbsp;<i>Click On Image For Full Details</i></td>
+	</tr>
+</table>
+<div id="results"><p>&nbsp;Loading&hellip;</p></div>
+
+<script src="classic.js"></script>
+<script>
+CLASSIC.writeHeader();
+(function () {
+  var C = CLASSIC, esc = C.esc;
+  var q = C.params();
+  var s = {};
+  for (var n = 1; n <= 6; n++) s[n] = (q['select' + n] || '').trim();
+  // keep the form showing the current query
+  ['select1', 'select2', 'select3', 'select4', 'select5', 'select6'].forEach(function (name, k) {
+    var el = document.forms.form1.elements[name];
+    if (el) el.value = s[k + 1];
+  });
+  var page = parseInt(q.page, 10) || 1;
+  var limit = 42;
+  var out = document.getElementById('results');
+
+  C.loadAll().then(function (all) {
+    // His WHERE clause: shortname LIKE 'letter%' AND type LIKE 'type%' AND description LIKE '%word%'
+    // AND country LIKE 'country%' AND rarity LIKE 'rarity%' AND collection LIKE 'member%' ORDER BY shortname
+    var rows = all.filter(function (r) {
+      return C.starts(r.name, s[2]) && C.starts(r.type, s[4]) && C.contains(r.description, s[1]) &&
+        C.starts(r.country, s[3]) && C.starts(r.rarity, s[6]) && C.starts(r.collection, s[5]);
+    });
+    var totalcount = rows.reduce(function (t, r) { return t + (Number(r.copies) || 0); }, 0);
+    var totalrows = rows.length;
+    var link = function (p) {
+      return 'stropper_index_main.html?page=' + p + '&querytype=back&select1=' + encodeURIComponent(s[1]) +
+        '&select2=' + encodeURIComponent(s[2]) + '&select3=' + encodeURIComponent(s[3]) +
+        '&select4=' + encodeURIComponent(s[4]) + '&select5=' + encodeURIComponent(s[5]) +
+        '&select6=' + encodeURIComponent(s[6]);
+    };
+    var html = '';
+    if (page != 1) html += "<a class='box1' href=\"" + link(page - 1) + "\"><img src=\"" + C.LEFT + "\">&nbsp;PREV" + limit + '</a>&nbsp;';
+    else html += 'PREV' + limit + '&nbsp;';
+    var numofpages = totalrows / limit, i;
+    for (i = 1; i <= numofpages; i++) {
+      html += i == page ? i + '&nbsp;' : "<a class='box1' href=\"" + link(i) + '">' + i + '</a>&nbsp;';
+    }
+    if (totalrows % limit != 0) {
+      html += i == page ? i + '&nbsp;' : "<a class='box1' href=\"" + link(i) + '">' + i + '</a>&nbsp;';
+    }
+    if (totalrows - limit * page > 0) html += "<a class='box1' href=\"" + link(page + 1) + '">NEXT' + limit + '<img src="' + C.RIGHT + '"></a>';
+    else html += 'NEXT' + limit;
+
+    html += "<table class='center'><tr class='tr1'><td class='td2'>" + totalcount + '&nbsp;&nbsp;items found<br><br></td></tr></table>';
+
+    rows.slice((page - 1) * limit, page * limit).forEach(function (r) {
+      var href = 'stropper_view_details.html?id=' + encodeURIComponent(r.id) + '&page=' + page +
+        '&select1=' + encodeURIComponent(s[1]) + '&select2=' + encodeURIComponent(s[2]) +
+        '&select3=' + encodeURIComponent(s[3]) + '&select4=' + encodeURIComponent(s[4]) +
+        '&select5=' + encodeURIComponent(s[5]) + '&select6=' + encodeURIComponent(s[6]);
+      var tn = r.images && r.images[0] ? '<img src="' + esc(r.images[0]) + '" loading="lazy" alt="">' : '';
+      html += '<div class="parent"><div class="child"><a href="' + href + '">' + tn + '</a><br><a href="' + href + '">' + esc(r.name) + '</a></div></div>';
+    });
+    out.innerHTML = html;
+  }).catch(function () { C.unavailable(out); });
+})();
+</script>
+</body>
+</html>

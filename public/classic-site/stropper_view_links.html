@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Razor Sharpeners and Stroppers - Links</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="AUTHOR" content="twillard@stropper.com">
+<meta name="OWNER" content="Tom Willard">
+<link rel="stylesheet" href="classic.css">
+</head>
+<body>
+<div id="classic-header"></div>
+<div id="links"></div>
+<script src="classic.js"></script>
+<script>
+CLASSIC.writeHeader();
+(function () {
+  var esc = CLASSIC.esc, name = 'Links';
+  var h = "<table class='table1'><tr class='tr7'><td class='td15'>" + name + "&nbsp;Web Page</td></tr></table>" +
+    "<table class='table2'><tr class='tr7'><td>";
+  CLASSIC.LINKS.forEach(function (l) {
+    h += '<div class="parent1"><a class="navv2" href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></div>';
+  });
+  if (CLASSIC.LINKS.length < 1) h += 'No ' + name + ' at this time.';
+  document.getElementById('links').innerHTML = h + '</td></tr></table>';
+})();
+</script>
+</body>
+</html>

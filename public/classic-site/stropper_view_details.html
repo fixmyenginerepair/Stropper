@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Razor Sharpeners and Stroppers</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="AUTHOR" content="twillard@stropper.com">
+<meta name="OWNER" content="Tom Willard">
+<link rel="stylesheet" href="classic.css">
+<style>
+/* stropper_view_details.php */
+.body1 {
+	font-size: 75%;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	background-color: #000000;
+	margin: 0px;
+	padding: 0px;
+	color: #FFFFFF;
+}
+.table4 {
+  margin-left: auto;
+  margin-right: auto;
+}
+.tr10 {
+  background-color: #000068;
+  text-align: center;
+  }
+.tr11 {
+  background-color: #FFFFFF;
+  border: 1px solid #000000;
+}
+.td24 {
+    font-size: 1.5rem;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    border: 1px solid #000000;
+    color: #FFFFFF;
+ }
+.td25 {
+	font-size: 1.2rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-weight: bold;
+	width: 100px;
+	color: #000000;
+	text-align: left;
+}
+.td26 {
+	font-size: 1.2rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 600px;
+	color: #000000;
+	text-align: left;
+}
+.td27 {
+	width: 400px;
+}
+.td27 img { max-width: 100%; height: auto; }
+#p1 { color: #000000; }
+</style>
+</head>
+<body class="body1">
+<div id="classic-header"></div>
+<div id="detail"><p>&nbsp;Loading&hellip;</p></div>
+
+<script src="classic.js"></script>
+<script>
+CLASSIC.writeHeader();
+(function () {
+  var C = CLASSIC, esc = C.esc, nl2br = C.nl2br;
+  var q = C.params();
+  var out = document.getElementById('detail');
+  var back = 'stropper_index_main.html?querytype=back&page=' + encodeURIComponent(q.page || 1);
+  for (var n = 1; n <= 6; n++) back += '&select' + n + '=' + encodeURIComponent(q['select' + n] || '');
+
+  var scale = '1-numerous, many, plentiful<br>2-frequent, common<br>3-uncommon, infrequent<br>4-occasional, sporadic<br>5-scarce, sparse, short supply<br>6-difficult to find<br>7-rare<br>8-very rare<br>9-max three known<br>10-only one known<br>';
+
+  C.loadOne(q.id).then(function (r) {
+    document.title = (r.name ? r.name + ' - ' : '') + 'Razor Sharpeners and Stroppers';
+    var row = function (label, value) {
+      return '<tr class="tr11"><td class="td25">' + label + '</td><td class="td26">' + value + '</td></tr>';
+    };
+    var rarity = esc(r.rarity || '');
+    var html =
+      '<table class="table4"><tr class="tr10"><td class="td24"><i><a href="' + back + '" class="navv2">' +
+      'Click Here to Continue Viewing Current Query Results or <br>"Home" to Start a New Query.</a></i></td></tr></table>' +
+      '<table class="table4">' +
+      row('Description:', nl2br(r.description)) +
+      row('Manufacturer:', nl2br(r.manufacturer)) +
+      row('Type:', esc(r.type)) +
+      row('Country:', esc(r.country)) +
+      row('Rarity:', '<p id="p1">' + rarity + '</p>Touch or Mouse Over rarity for rarity scale.') +
+      row('Patent:', nl2br(r.patent)) +
+      row('Blade:', esc(r.blade)) +
+      row('Comment:', nl2br(r.comment)) +
+      row('Collection:', esc(r.collection)) +
+      row('value:', '$&nbsp;' + (parseInt(r.value, 10) || 0)) +
+      '</table>' +
+      "<table class='center'>";
+    (r.images || []).slice(0, 4).forEach(function (src) {
+      if (src) html += "<tr class='tr11'><td class='td27'><img src='" + esc(src) + "' alt=''></td></tr>";
+    });
+    html += '</table>';
+    out.innerHTML = html;
+    var p1 = document.getElementById('p1');
+    p1.onmouseover = p1.ontouchstart = function () { p1.innerHTML = scale; };
+    p1.onmouseout = function () { p1.innerHTML = rarity; };
+  }).catch(function () { C.unavailable(out); });
+})();
+</script>
+</body>
+</html>

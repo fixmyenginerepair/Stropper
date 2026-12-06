@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Razor Sharpeners and Stroppers - List</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="AUTHOR" content="twillard@stropper.com">
+<meta name="OWNER" content="Tom Willard">
+<link rel="stylesheet" href="classic.css">
+<style>
+/* stropper_list3.php */
+<!--
+a:link,a:active,a:visited {color:#FFFFFF;}
+a:hover                   {color:#333333;text-decoration:underline;}
+.navv1					  {color:#000000;}
+a.navv1                   {color:#000000;text-decoration:underline;}
+a.navv1:link              {color:#000000;}
+a.navv1:active			  {color:#000000;}
+a.navv1:visited			  {color:#000000;}
+a.navv1:hover             {color:#CCCCCC;text-decoration:underline;}
+.navv2					  {color:#FFFFFF;text-decoration:underline;}
+a.navv2:link              {color:#FFFFFF;}
+a.navv2:active			  {color:#FFFFFF;}
+a.navv2:visited			  {color:#FFFFFF;}
+a.navv2:hover             {color:#CCCCCC;text-decoration:underline;}
+img{border:none;}
+img{border:0;}
+body {
+	font-size: .9rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #000000;
+	text-align: center;
+	background-color: #FFFFFF;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  background-color: #CCCCCC;
+  width: 100%;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+.center {
+  margin-left: auto;
+  margin-right: auto;
+}
+.table1 {
+	margin-right: auto;
+	margin-left: auto;
+	background-color: #000000;
+	width: 100%;
+}
+.table2 {
+	margin-left: auto;
+	margin-right: auto;
+	background-color: #FFFFFF;
+	width: 100%;
+}
+.table3 {
+	margin-right: auto:
+	margin-left: auto:
+	width: 100%;
+	background-color: #FFFFFF;
+}
+.tr1 {
+	background-color: #680000;
+}
+.tr2 {
+	background-color: #FFFFFF;
+}
+.tr3 {
+	background-color: #000068;
+}
+.td1 {
+	height: 1px;
+}
+.td2 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #000000;
+}
+.td3 {
+	font-size: 1.2rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	text-align: left;
+	color: #FFFFFF;
+}
+.td7 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 500;
+	color: #000000;
+	text-align: left;
+}
+.td8 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 135;
+	color: #000000;
+	text-align: left;
+}
+.td9 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 10;
+	color: #000000;
+	text-align: left;
+}
+.td10 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 40;
+	color: #000000;
+	text-align: left;
+}
+.td11 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 100;
+	color: #000000;
+	text-align: left;
+}
+.td12 {
+	font-size: 1rem;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	width: 30;
+	color: #000000;
+	text-align: left;
+}
+-->
+</style>
+</head>
+<body>
+<div id="classic-header"></div>
+<div id="list"><p>Loading&hellip;</p></div>
+
+<script src="classic.js"></script>
+<script>
+CLASSIC.writeHeader();
+(function () {
+  var C = CLASSIC, esc = C.esc, nl2br = C.nl2br;
+  var page = parseInt(C.params().page, 10) || 1;
+  var limit = 50;
+  var out = document.getElementById('list');
+  C.loadAll().then(function (all) {
+    var totalcount = all.reduce(function (t, r) { return t + ((Number(r.copies) || 0) > 0 ? Number(r.copies) : 0); }, 0);
+    var totalrows = all.length;
+    var html = "<table class='table1'><tr class='tr2'><td class='td2'>" + totalcount + '&nbsp;&nbsp;unique items found<br></td></tr></table>';
+    var link = function (p, text) { return "<a href='stropper_list3.html?page=" + p + "' class='navv1'>" + text + '</a>'; };
+    html += page != 1 ? link(page - 1, 'PREV ' + limit) + '&nbsp;' : 'PREV' + limit + '&nbsp;';
+    var numofpages = totalrows / limit, i;
+    for (i = 1; i <= numofpages; i++) html += i == page ? i + '&nbsp;' : link(i, i) + '&nbsp;';
+    if (totalrows % limit != 0) html += i == page ? i + '&nbsp;' : link(i, i) + '&nbsp;';
+    html += totalrows - limit * page > 0 ? link(page + 1, 'NEXT ' + limit) : 'NEXT' + limit;
+    var num = limit * page - limit;
+    html += "<table class='table3'><tr class='tr3'><td class='td3'><a href='stropper_index_main.html' class='navv2'>Home Page</a><br>Description(click for picture) | Country | Type | Rarity | Value | Collection | No. Variations</td></tr></table>";
+    html += "<table class='table3'>";
+    all.slice((page - 1) * limit, page * limit).forEach(function (r) {
+      num = num + 1;
+      html += "<tr class='tr2'>";
+      var mycount = Number(r.copies) || 0;
+      if (mycount > 0) {
+        html +=
+          '<td class="td12">' + num + '.</td>' +
+          '<td class="td7"><a href="stropper_view_picture.html?id=' + encodeURIComponent(r.id) + '" class="navv1">' + nl2br(r.description) + '</a></td>' +
+          '<td class="td11">' + esc(r.country) + '</td>' +
+          '<td class="td8">' + esc(r.type) + '</td>' +
+          '<td class="td9">' + esc(r.rarity) + '</td>' +
+          '<td class="td10">&nbsp;$' + (parseInt(r.value, 10) || 0) + '</td>' +
+          '<td class="td11">' + esc(r.collection) + '</td>' +
+          '<td class="td9">' + mycount + '</td>';
+      }
+      html += '</tr>';
+    });
+    html += '</table>';
+    out.innerHTML = html;
+  }).catch(function () { C.unavailable(out); });
+})();
+</script>
+</body>
+</html>
