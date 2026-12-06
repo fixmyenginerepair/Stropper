@@ -226,14 +226,15 @@ function BookBuilder() {
               <span className="font-semibold">{loading ? '…' : items.length}</span> entries in this
               book
             </p>
+            {layout !== 'classic' && (
             <button
               onClick={print}
-              hidden={layout === 'classic'}
               disabled={loading || items.length === 0}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-oxblood px-5 text-sm font-semibold text-white transition-colors hover:bg-oxblood-dark disabled:opacity-50 sm:w-auto"
             >
               <Printer className="h-4 w-4" /> Build the PDF
             </button>
+            )}
           </div>
 
           <div className="mt-6 space-y-5">
