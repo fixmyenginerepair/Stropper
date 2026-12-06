@@ -51,7 +51,14 @@
     },
     "file_uri": {
       "type": "string",
-      "description": "Private storage location of the archived master copy"
+      "description": "Private storage location of the archived master copy (admins only)",
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "file_name": {
       "type": "string"
