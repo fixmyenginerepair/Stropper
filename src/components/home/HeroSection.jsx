@@ -5,6 +5,10 @@ import { Search } from 'lucide-react';
 const HERO_IMAGE =
   'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/405754d86_stropper-hero.jpg';
 
+// The premiere film: a barber stropping a straight razor.
+const HERO_VIDEO =
+  'https://media.base44.com/videos/public/6aef7ea3490a3928d32a4982/11330f50465b377eeec1ece46ce10bca_Barber_Strop_Film.mp4';
+
 const CHIPS = [
   { label: 'Rollers', to: '/browse?type=Rollers' },
   { label: 'Auto Strop', to: '/browse?type=Auto+Strop' },
@@ -67,12 +71,19 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div data-no-zoom className="relative h-[260px] sm:h-[420px] lg:h-[480px]">
-          <img
-            src={HERO_IMAGE}
-            alt="A straight razor resting on an oxblood leather strop"
-            className="absolute inset-0 h-full w-full object-cover object-right"
+        <div data-no-zoom className="relative h-[260px] overflow-hidden rounded-[12px] sm:h-[420px] lg:h-[480px]">
+          <video
+            src={HERO_VIDEO}
+            poster={HERO_IMAGE}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="A barber stropping a straight razor on a leather strop"
+            className="absolute inset-0 h-full w-full object-cover"
           />
+          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15" />
         </div>
       </div>
     </section>
