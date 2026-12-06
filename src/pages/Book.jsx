@@ -6,6 +6,7 @@ import { base44 } from '@/api/base44Client';
 import FilterPanel from '@/components/browse/FilterPanel';
 import BookEntry from '@/components/book/BookEntry';
 import BookCover from '@/components/book/BookCover';
+import ClassicBook from '@/components/book/ClassicBook';
 import { buildSearchQuery, readFilters } from '@/lib/filters';
 
 // Printing the book is for admins only.
@@ -44,9 +45,11 @@ function BookBuilder() {
     if (ids.length) return 'selection';
     return searchParams.get('scope') === 'all' ? 'all' : 'filters';
   });
-  const [layout, setLayout] = useState(() =>
-    searchParams.get('layout') === 'full' ? 'full' : 'compact'
-  );
+  const [layout, setLayout] = useState(() => {
+    const l = searchParams.get('layout');
+    return l === 'full' || l === 'compact' ? l : 'classic';
+  });
+  const [allPictures, setAllPictures] = useState(true);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -89,6 +92,16 @@ function BookBuilder() {
   }, [scope, idsParam, JSON.stringify(filters)]);
 
   const print = () => window.print();
+
+  // The cover's "Contents:" line, as Dad's code built it from the search choices.
+  const contents =
+    scope === 'all'
+      ? 'A-Z'
+      : scope === 'selection'
+        ? 'Selected entries'
+        : [filters.q, filters.letter, filters.country, filters.type, filters.collector, filters.updated && `Updates Since: ${filters.updated}`]
+            .filter(Boolean)
+            .join('  ') || 'A-Z';
 
   return (
     <div className="archive-container py-12 lg:py-16">
@@ -147,6 +160,27 @@ function BookBuilder() {
               <input
                 type="radio"
                 name="layout"
+                checked={layout === 'classic'}
+                onChange={() => setLayout('classic')}
+                className="h-4 w-4 accent-[#680000]"
+              />
+              Tom's original — Pictorial Encyclopedia
+            </label>
+            {layout === 'classic' && (
+              <label className="ml-6 mt-2 flex items-center gap-2 text-[12px] text-steel">
+                <input
+                  type="checkbox"
+                  checked={allPictures}
+                  onChange={(e) => setAllPictures(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#680000]"
+                />
+                Every picture of each piece (up to 4)
+              </label>
+            )}
+            <label className="mt-3 flex items-center gap-2 text-[13px] text-ink">
+              <input
+                type="radio"
+                name="layout"
                 checked={layout === 'compact'}
                 onChange={() => setLayout('compact')}
                 className="h-4 w-4 accent-[#680000]"
@@ -194,6 +228,7 @@ function BookBuilder() {
             </p>
             <button
               onClick={print}
+              hidden={layout === 'classic'}
               disabled={loading || items.length === 0}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-oxblood px-5 text-sm font-semibold text-white transition-colors hover:bg-oxblood-dark disabled:opacity-50 sm:w-auto"
             >
@@ -202,7 +237,7 @@ function BookBuilder() {
           </div>
 
           <div className="mt-6 space-y-5">
-            <BookCover count={items.length} />
+            {layout !== 'classic' && <BookCover count={items.length} />}
 
             {loading ? (
               <p className="rounded-[10px] border border-hair bg-white p-10 text-center text-sm text-steel">
@@ -212,6 +247,8 @@ function BookBuilder() {
               <p className="rounded-[10px] border border-hair bg-white p-10 text-center text-sm text-steel">
                 No sharpeners match these filters.
               </p>
+            ) : layout === 'classic' ? (
+              <ClassicBook items={items} contents={contents} allPictures={allPictures} />
             ) : (
               <div
                 className={
