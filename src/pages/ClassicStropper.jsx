@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Lock, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import ClassicPageList from '@/components/classic/ClassicPageList';
 import ArchiveRegister from '@/components/classic/ArchiveRegister';
@@ -10,6 +11,8 @@ export default function ClassicStropper() {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [downloading, setDownloading] = useState(null);
+  const [downloadError, setDownloadError] = useState('');
 
   const load = () =>
     base44.entities.ArchiveItem.list({ sort: 'position', limit: 200 }).then((page) => {
@@ -25,17 +28,29 @@ export default function ClassicStropper() {
       .catch(() => setIsAdmin(false));
   }, []);
 
+  // Admins only: the server checks the account and hands back a 5-minute download link.
   const download = async (item) => {
-    const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
-      file_uri: item.file_uri,
-      expires_in: 300,
-    });
-    window.open(signed_url, '_blank', 'noopener');
+    setDownloadError('');
+    setDownloading(item.id);
+    // Open the tab now, while the click still counts, so pop-up blockers allow it.
+    const tab = window.open('', '_blank');
+    try {
+      const res = await base44.functions.invoke('archiveDownload', { id: item.id });
+      const url = res?.data?.url;
+      if (!url) throw new Error(res?.data?.error || 'Download failed');
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
+    } catch (e) {
+      if (tab) tab.close();
+      setDownloadError(e?.response?.data?.error || e?.data?.error || e.message || 'Download failed');
+    } finally {
+      setDownloading(null);
+    }
   };
 
   const pages = items.filter((item) => item.kind === 'page');
   const files = items.filter((item) => item.kind !== 'page');
-  const archivedCount = files.filter((item) => item.file_uri).length;
+  const archivedCount = files.filter((item) => item.file_uri || item.bytes || item.checksum).length;
   const formItem = editing && editing !== 'new' ? editing : null;
 
   return (
@@ -122,6 +137,18 @@ export default function ClassicStropper() {
           <p className="mt-6 text-[13px] text-steel/80">
             {archivedCount} of {files.length} master copies verified and stored.
           </p>
+          {!isAdmin && (
+            <p className="mt-3 inline-flex items-center gap-2 rounded-lg border border-hair bg-white px-4 py-2.5 text-[13px] text-steel">
+              <Lock className="h-3.5 w-3.5 text-oxblood" />
+              Downloads are for the site admins.{' '}
+              <Link to={`/login?returnTo=${encodeURIComponent('/classic')}`} className="font-semibold text-oxblood hover:underline">
+                Admin sign in
+              </Link>
+            </p>
+          )}
+          {downloadError && (
+            <p className="mt-3 text-[13px] font-semibold text-oxblood">{downloadError}</p>
+          )}
 
           <div className="mt-5">
             {loading ? (
@@ -134,6 +161,7 @@ export default function ClassicStropper() {
                 isAdmin={isAdmin}
                 onAttach={setEditing}
                 onDownload={download}
+                downloading={downloading}
               />
             )}
           </div>
