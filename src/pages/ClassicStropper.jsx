@@ -47,10 +47,16 @@ export default function ClassicStropper() {
             Classic Stropper
           </h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-white/70">
-            The site as it was built: hand-written PHP over a MySQL database, 1,906 catalogued
-            sharpeners and thirty years of collecting. It stays where it is — and it stays here,
-            read-only, unedited, alongside the new archive.
+            The site as Tom Willard built it: hand-written PHP over a MySQL database and thirty years
+            of collecting. His pages are rebuilt here from his own code — the same layout, colours,
+            search and lists — reading the live collection.
           </p>
+          <a
+            href="/classic-site/stropper_index_main.html?querytype=back"
+            className="mt-7 inline-flex items-center gap-2 rounded-lg bg-oxblood px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-oxblood-dark"
+          >
+            Open the original Stropper.com
+          </a>
           <dl className="mt-9 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/15 pt-7">
             <div>
               <dt className="eyebrow text-white/45">Items in the classic database</dt>
@@ -72,11 +78,10 @@ export default function ClassicStropper() {
         <div className="max-w-2xl">
           <p className="eyebrow text-oxblood">The classic pages</p>
           <h2 className="mt-3 font-heading text-2xl font-bold text-ink">
-            Still online, and copied for good
+            Every page, as he made it
           </h2>
           <p className="mt-3 text-[15.5px] leading-relaxed text-steel">
-            Every page of the original site is linked below as it stands today, with a copy in the
-            Internet Archive so it stays readable even after the domain moves.
+            Each page of the original site, rebuilt from his PHP and running here on Stropper.com.
           </p>
         </div>
         <div className="mt-7">
@@ -140,13 +145,9 @@ export default function ClassicStropper() {
           <h2 className="font-heading text-xl font-bold text-ink">When the domain moves</h2>
           <ul className="mt-4 space-y-3 text-[14.5px] leading-relaxed text-steel">
             <li>
-              <span className="font-semibold text-ink">This page stays put.</span> Classic Stropper
-              lives inside the new archive, so it is unaffected by anything that happens to the old
-              address.
-            </li>
-            <li>
-              <span className="font-semibold text-ink">The Internet Archive copies are independent
-              of both sites.</span> They are held by archive.org and cannot be altered here.
+              <span className="font-semibold text-ink">The original site lives here now.</span> Tom's
+              pages run inside Stropper.com itself, so nothing depends on the old server or an
+              outside service.
             </li>
             <li>
               <span className="font-semibold text-ink">The master copies are verifiable.</span> Each
