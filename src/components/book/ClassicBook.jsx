@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import {
-  COLS,
   FIRST_CATALOGUE_PAGE,
   LINE_H,
   LINE_W,
@@ -363,4 +362,3 @@ export default function ClassicBook({ items, contents, allPictures }) {
   );
 }
 
-export { COLS };
