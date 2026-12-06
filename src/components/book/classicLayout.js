@@ -218,7 +218,7 @@ export async function layoutClassicBook(items, { allPictures = true, onProgress,
           ...row,
           x: INDEX_COLS[Math.floor(k / INDEX_ROWS)],
           y: INDEX_TOP + (k % INDEX_ROWS) * INDEX_ROW_H,
-          rule: !!prev && prev.page !== row.page && k % INDEX_ROWS !== 0,
+          rule: !!prev && prev.page !== row.page,
         };
       })
     );
