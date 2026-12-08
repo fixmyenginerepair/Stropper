@@ -82,7 +82,7 @@ export const ADMIN_ENTITIES = {
       },
       {
         title: 'Photos',
-        fields: [{ key: 'images', label: 'Photos (first is the main photo)', kind: 'images', wide: true }],
+        fields: [{ key: 'images', label: 'Photos (up to 4; the first is the default)', kind: 'images', wide: true, max: 4, resize: true }],
       },
       {
         title: 'Story',
