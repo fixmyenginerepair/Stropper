@@ -275,6 +275,75 @@ function Thumb({ label, children, scale }) {
   );
 }
 
+// Month / Day / Year drop-downs, the same three boxes Dad's admin page used.
+function DateDropdowns({ value, onChange, allowBlank }) {
+  const [y, m, d] = value ? value.split('-').map(Number) : ['', '', ''];
+  const thisYear = new Date().getFullYear();
+  const years = [];
+  for (let yr = thisYear + 1; yr >= 1990; yr -= 1) years.push(yr);
+  const set = (part, v) => {
+    const base = value ? { y, m, d } : (() => { const t = todayISO().split('-').map(Number); return { y: t[0], m: t[1], d: t[2] }; })();
+    const next = { ...base, [part]: Number(v) };
+    const maxDay = new Date(next.y, next.m, 0).getDate();
+    if (next.d > maxDay) next.d = maxDay;
+    onChange(`${next.y}-${String(next.m).padStart(2, '0')}-${String(next.d).padStart(2, '0')}`);
+  };
+  const sel = 'h-9 rounded-md border border-hair bg-white px-2 text-sm text-ink focus:border-oxblood focus:outline-none';
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2">
+      <select className={sel} value={m || ''} onChange={(e) => set('m', e.target.value)}>
+        {!value && <option value="">Month</option>}
+        {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+      </select>
+      <select className={sel} value={d || ''} onChange={(e) => set('d', e.target.value)}>
+        {!value && <option value="">Day</option>}
+        {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <select className={sel} value={y || ''} onChange={(e) => set('y', e.target.value)}>
+        {!value && <option value="">Year</option>}
+        {years.map((yr) => <option key={yr} value={yr}>{yr}</option>)}
+      </select>
+      {allowBlank && value && (
+        <button type="button" onClick={() => onChange('')} className="text-[12px] font-medium text-oxblood hover:underline">
+          {allowBlank}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function TitlePageSettings({ settings, onSave, note }) {
+  const [author, setAuthor] = useState(settings.author || '');
+  useEffect(() => setAuthor(settings.author || ''), [settings.author]);
+  return (
+    <div className="rounded-[10px] border border-hair bg-white p-5">
+      <div className="flex items-center justify-between">
+        <h2 className="font-heading text-lg font-bold text-ink">Title page</h2>
+        {note && <span className="text-[12px] text-steel">{note}</span>}
+      </div>
+      <div className="mt-3 grid gap-4 md:grid-cols-3">
+        <label className="block text-[12px] font-medium text-steel">
+          Author
+          <input
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+            onBlur={() => author !== settings.author && onSave({ author })}
+            className="mt-1 h-9 w-full rounded-md border border-hair bg-white px-3 text-sm text-ink focus:border-oxblood focus:outline-none"
+          />
+        </label>
+        <div className="block text-[12px] font-medium text-steel">
+          Original date the book was made
+          <DateDropdowns value={settings.original_date || ''} onChange={(v) => onSave({ original_date: v })} allowBlank="Clear" />
+        </div>
+        <div className="block text-[12px] font-medium text-steel">
+          Date at the bottom of the title page {settings.print_date ? '' : '(today)'}
+          <DateDropdowns value={settings.print_date || ''} onChange={(v) => onSave({ print_date: v })} allowBlank="Use today" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const COVER_PICKS = [/farny/i, /wizard/i, /tarantella/i];
 
 export default function ClassicBook({ items, contents, allPictures }) {
