@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 import {
   FIRST_CATALOGUE_PAGE,
   LINE_H,
@@ -15,6 +16,25 @@ const RED = 'rgb(126,34,14)';
 const GREY = 'rgb(181,181,178)';
 const mm = (v) => `${v}mm`;
 
+// Dad's FPDF pages were A4 (210 x 297 mm). We print on Letter, so his drawing is centred on the
+// sheet: equal left/right margins on every page, and the cover frame centred top-to-bottom too.
+const A4_W = 210;
+const X_SHIFT = (PAGE_W - A4_W) / 2;
+const COVER_FRAME = { top: 39, height: 232 };
+const COVER_Y_SHIFT = (PAGE_H - COVER_FRAME.height) / 2 - COVER_FRAME.top;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+// Dad's date("j F Y") -> "8 December 2026"
+const longDate = (iso) => {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+
 // Print rules for this book only: Letter paper, no browser margins (the pages carry Dad's
 // margins), only the book is printed and every page breaks cleanly for double-sided printing.
 const PRINT_CSS = `
@@ -26,16 +46,18 @@ const PRINT_CSS = `
   .classic-print { display: block !important; }
   .classic-page { break-after: page; page-break-after: always; box-shadow: none !important; }
   .classic-page:last-child { break-after: auto; page-break-after: auto; }
-  .classic-page img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .classic-page, .classic-page * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
 }`;
 
-function Page({ number, children }) {
+function Page({ number, children, offsetY = 0 }) {
   return (
     <div
       className="classic-page relative overflow-hidden bg-white text-black"
       style={{ width: mm(PAGE_W), height: mm(PAGE_H), fontFamily: FONT }}
     >
-      {children}
+      <div className="absolute" style={{ left: mm(X_SHIFT), top: mm(offsetY), width: mm(A4_W), height: mm(PAGE_H) }}>
+        {children}
+      </div>
       {number > 1 && (
         <div
           className="absolute inset-x-0 text-center italic"
@@ -57,6 +79,8 @@ const Box = ({ x, y, w, h, fill, color = 'rgb(204,204,204)', width = 0.5, childr
       width: mm(w),
       height: mm(h),
       background: fill || 'transparent',
+      // A solid shadow inset paints the grey even when the browser drops background colours.
+      boxShadow: fill ? `inset 0 0 0 200mm ${fill}` : undefined,
       outline: `${mm(width)} solid ${color}`,
       outlineOffset: `-${mm(width / 2)}`,
       ...style,
@@ -66,12 +90,12 @@ const Box = ({ x, y, w, h, fill, color = 'rgb(204,204,204)', width = 0.5, childr
   </div>
 );
 
-function Cover({ coverImages, contents, date }) {
+function Cover({ coverImages, contents, date, author, originalDate }) {
   const titleLine = (text, h) => (
     <div style={{ height: mm(h), lineHeight: mm(h) }}>{text}</div>
   );
   return (
-    <Page number={1}>
+    <Page number={1} offsetY={COVER_Y_SHIFT}>
       <Box x={19} y={39} w={172} h={232} color="rgb(153,153,153)" />
       <Box x={20} y={40} w={170} h={90} fill={GREY}>
         <div className="text-center font-bold" style={{ color: RED, fontSize: '40pt' }}>
@@ -97,13 +121,18 @@ function Cover({ coverImages, contents, date }) {
         </div>
       </Box>
       <Box x={20} y={239} w={170} h={20}>
-        <div className="flex h-full items-center justify-center" style={{ fontSize: '10pt' }}>
-          www.stropper.com and www.shaveworld.org
+        <div className="flex h-full flex-col items-center justify-center" style={{ fontSize: '10pt', lineHeight: 1.25 }}>
+          {(author || originalDate) && (
+            <div className="font-bold" style={{ fontSize: '11pt' }}>
+              {author}{author && originalDate ? ' · ' : ''}{originalDate && `Original edition ${longDate(originalDate)}`}
+            </div>
+          )}
+          <div>www.stropper.com and www.shaveworld.org</div>
         </div>
       </Box>
       <Box x={20} y={260} w={170} h={10}>
         <div className="flex h-full items-center justify-center" style={{ fontSize: '10pt' }}>
-          {date}
+          {longDate(date)}
         </div>
       </Box>
     </Page>
@@ -214,11 +243,11 @@ function IndexPage({ number, rows, first }) {
   );
 }
 
-function AllPages({ book, coverImages, contents, date }) {
+function AllPages({ book, coverImages, contents, date, author, originalDate }) {
   const indexStart = FIRST_CATALOGUE_PAGE + book.catalogue.length;
   return (
     <>
-      <Cover coverImages={coverImages} contents={contents} date={date} />
+      <Cover coverImages={coverImages} contents={contents} date={date} author={author} originalDate={originalDate} />
       <Copyright />
       <Preface />
       {book.catalogue.map((entries, k) => (
@@ -276,10 +305,33 @@ export default function ClassicBook({ items, contents, allPictures }) {
     return picks.map((u) => u || fallback.shift()).filter(Boolean);
   }, [items]);
 
-  const date = useMemo(
-    () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    []
-  );
+  // Title-page dates, kept in BookSetting so they stay put between printings.
+  const [settings, setSettings] = useState({ id: null, author: 'Thomas V. Willard', original_date: '', print_date: '' });
+  const [savedNote, setSavedNote] = useState('');
+  useEffect(() => {
+    base44.entities.BookSetting.list('-created_date', 1)
+      .then((rows) => rows?.[0] && setSettings((s) => ({ ...s, ...rows[0] })))
+      .catch(() => {});
+  }, []);
+  const saveSettings = async (patch) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    const payload = { author: next.author || '', original_date: next.original_date || null, print_date: next.print_date || null };
+    try {
+      if (next.id) await base44.entities.BookSetting.update(next.id, payload);
+      else {
+        const created = await base44.entities.BookSetting.create(payload);
+        setSettings((s) => ({ ...s, id: created.id }));
+      }
+      setSavedNote('Saved');
+      setTimeout(() => setSavedNote(''), 1500);
+    } catch {
+      setSavedNote('Could not save');
+    }
+  };
+  const date = settings.print_date || todayISO();
+  const author = settings.author;
+  const originalDate = settings.original_date;
 
   const print = async () => {
     setPrinting(true);
@@ -298,6 +350,8 @@ export default function ClassicBook({ items, contents, allPictures }) {
   return (
     <div className="space-y-5">
       <style>{PRINT_CSS}</style>
+
+      <TitlePageSettings settings={settings} onSave={saveSettings} note={savedNote} />
 
       <div className="flex flex-col gap-3 rounded-[10px] border border-hair bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-[14px] text-ink">
@@ -330,7 +384,7 @@ export default function ClassicBook({ items, contents, allPictures }) {
       {book && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
           <Thumb label="Page 1 · Cover" scale={scale}>
-            <Cover coverImages={coverImages} contents={contents} date={date} />
+            <Cover coverImages={coverImages} contents={contents} date={date} author={author} originalDate={originalDate} />
           </Thumb>
           <Thumb label="Page 2 · Copyright" scale={scale}>
             <Copyright />
@@ -354,7 +408,7 @@ export default function ClassicBook({ items, contents, allPictures }) {
       {book &&
         createPortal(
           <div className="classic-print" ref={printRef}>
-            <AllPages book={book} coverImages={coverImages} contents={contents} date={date} />
+            <AllPages book={book} coverImages={coverImages} contents={contents} date={date} author={author} originalDate={originalDate} />
           </div>,
           document.body
         )}
