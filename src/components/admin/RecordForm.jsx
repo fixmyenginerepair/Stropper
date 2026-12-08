@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, X } from 'lucide-react';
+import { isAllowedPhoto, resizePhoto } from '@/lib/resizeImage';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { allFields } from '@/lib/adminConfig';
@@ -46,41 +47,61 @@ function fromForm(config, form, original) {
   return out;
 }
 
-async function uploadFiles(files) {
+async function uploadFiles(files, resize) {
   const urls = [];
-  for (const file of files) {
+  for (const original of files) {
+    const file = resize ? await resizePhoto(original) : original;
     const { file_url } = await base44.integrations.Core.UploadFile({ file });
     urls.push(file_url);
   }
   return urls;
 }
 
-function ImagesField({ value, onChange, single }) {
+// max: how many photos the record may hold (sharpeners: 4, like the old site's picture1-4).
+// resize: shrink uploads to Dad's 400 px box before saving (see lib/resizeImage).
+export function ImagesField({ value, onChange, single, max, resize }) {
   const fileRef = useRef(null);
   const [url, setUrl] = useState('');
   const [uploading, setUploading] = useState(false);
-  const list = single ? (value ? [value] : []) : value;
+  const [notice, setNotice] = useState('');
+  const list = single ? (value ? [value] : []) : value || [];
   const emit = (next) => onChange(single ? next[next.length - 1] || '' : next);
+  const room = single ? 1 : max ? Math.max(0, max - list.length) : Infinity;
+  const full = !single && max && room === 0;
 
   const addUrl = () => {
     const lines = url.split(/\s+/).map((s) => s.trim()).filter(Boolean);
     if (!lines.length) return;
-    emit([...list, ...lines]);
+    if (lines.length > room) setNotice(`Only ${max} photos allowed — extra ones were left out.`);
+    emit([...list, ...lines.slice(0, room)]);
     setUrl('');
   };
 
   const upload = async (e) => {
-    const files = Array.from(e.target.files || []);
+    let files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    setNotice('');
+    const rejected = files.filter((f) => !isAllowedPhoto(f));
+    files = files.filter(isAllowedPhoto);
+    const notes = [];
+    if (rejected.length) notes.push(`Only JPG, PNG or GIF — skipped ${rejected.map((f) => f.name).join(', ')}.`);
+    if (files.length > room) {
+      notes.push(`Only ${max} photos allowed — the first ${room} were added.`);
+      files = files.slice(0, room);
+    }
+    setNotice(notes.join(' '));
     if (!files.length) return;
     setUploading(true);
     try {
-      emit([...list, ...(await uploadFiles(files))]);
+      emit([...list, ...(await uploadFiles(files, resize))]);
     } catch (err) {
-      alert(`Upload failed: ${err?.message || err}`);
+      setNotice(`Upload failed: ${err?.message || err}`);
     }
     setUploading(false);
-    e.target.value = '';
   };
+
+  const makeMain = (i) => emit([list[i], ...list.filter((_, j) => j !== i)]);
 
   const move = (i, d) => {
     const next = [...list];
@@ -96,7 +117,12 @@ function ImagesField({ value, onChange, single }) {
             <div key={`${src}-${i}`} className="group relative overflow-hidden rounded-lg border border-hair bg-frost">
               <img src={src} alt="" className="aspect-square w-full object-cover" />
               {i === 0 && !single && (
-                <span className="absolute left-1 top-1 rounded bg-navy px-1.5 py-0.5 text-[10px] font-semibold text-white">Main</span>
+                <span className="absolute left-1 top-1 rounded bg-navy px-1.5 py-0.5 text-[10px] font-semibold text-white">Default</span>
+              )}
+              {i > 0 && !single && (
+                <button type="button" onClick={() => makeMain(i)} className="absolute left-1 top-1 flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-navy hover:bg-navy hover:text-white" title="Use this as the default photo">
+                  <Star className="h-3 w-3" /> Set default
+                </button>
               )}
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-white/90 p-1">
                 {!single && (
@@ -119,12 +145,18 @@ function ImagesField({ value, onChange, single }) {
           placeholder="Paste a photo URL"
           className={`${inputClass} mt-0 flex-1`}
         />
-        <button type="button" onClick={addUrl} className="h-10 rounded-lg border border-hair bg-white px-4 text-sm font-medium text-ink hover:border-oxblood">Add URL</button>
-        <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-hair bg-white px-4 text-sm font-medium text-ink hover:border-oxblood disabled:opacity-60">
+        <button type="button" onClick={addUrl} disabled={full} className="h-10 rounded-lg border border-hair bg-white px-4 text-sm font-medium text-ink hover:border-oxblood disabled:opacity-50">Add URL</button>
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading || full} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-hair bg-white px-4 text-sm font-medium text-ink hover:border-oxblood disabled:opacity-60">
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />} Upload
         </button>
-        <input ref={fileRef} type="file" accept="image/*" multiple={!single} hidden onChange={upload} />
+        <input ref={fileRef} type="file" accept={resize ? '.jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif' : 'image/*'} multiple={!single} hidden onChange={upload} />
       </div>
+      {!single && max && (
+        <p className="text-[11px] text-steel">
+          {list.length} of {max} photos. Select several at once to upload them together. The default photo is used for thumbnails and the book{resize ? '; uploads are sized to fit 400 × 400 px without cropping' : ''}.
+        </p>
+      )}
+      {notice && <p className="text-[12px] text-oxblood">{notice}</p>}
     </div>
   );
 }
@@ -175,7 +207,7 @@ function Field({ field, value, onChange }) {
       control = <RefField field={field} value={value} onChange={onChange} />;
       break;
     case 'images':
-      control = <ImagesField value={value} onChange={onChange} />;
+      control = <ImagesField value={value} onChange={onChange} max={field.max} resize={field.resize} />;
       break;
     case 'image':
       control = <ImagesField value={value} onChange={onChange} single />;
