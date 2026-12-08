@@ -8,6 +8,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { SHARPENER_TYPES } from '@/lib/archive';
+import { ImagesField } from '@/components/admin/RecordForm';
 
 const initialForm = (sharpener) => ({
   name: sharpener.name || '',
@@ -22,7 +23,7 @@ const initialForm = (sharpener) => ({
   rarity: sharpener.rarity || '',
   value: sharpener.value ?? '',
   description: sharpener.description || '',
-  images: (sharpener.images || []).join('\n'),
+  images: sharpener.images || [],
   is_double: Boolean(sharpener.is_double),
 });
 
@@ -43,10 +44,7 @@ export default function AdminSharpenerEditor({ sharpener, onSaved }) {
       ...form,
       value: form.value === '' ? null : Number(form.value),
       legacy_id: form.legacy_id === '' ? null : Number(form.legacy_id),
-      images: form.images
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean),
+      images: form.images,
     });
     setSaving(false);
     if (saved) setOpen(false);
@@ -144,15 +142,10 @@ export default function AdminSharpenerEditor({ sharpener, onSaved }) {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-[12px] font-medium text-steel">
-              Image URLs (one per line)
-              <textarea
-                value={form.images}
-                onChange={(e) => set('images', e.target.value)}
-                rows={3}
-                className="mt-1 w-full rounded-lg border border-hair bg-white px-3 py-2 text-sm text-ink focus:border-oxblood focus:outline-none"
-              />
-            </label>
+            <div className="block text-[12px] font-medium text-steel">
+              Photos (up to 4; the first is the default)
+              <ImagesField value={form.images} onChange={(v) => set('images', v)} max={4} resize />
+            </div>
           </div>
 
           <label className="flex items-center gap-2 text-[13px] text-ink sm:col-span-2">
