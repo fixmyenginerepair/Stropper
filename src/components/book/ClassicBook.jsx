@@ -145,7 +145,7 @@ const At = ({ y, x = 20, children, style }) => (
   </div>
 );
 
-function Copyright() {
+function Copyright({ author, originalDate }) {
   return (
     <Page number={2}>
       <At y={70} style={{ lineHeight: mm(4) }}>
@@ -153,7 +153,7 @@ function Copyright() {
         without permission of the author.
       </At>
       <At y={110}>Published from Stropper.com</At>
-      <At y={130}>Copyright © 2024 Thomas Willard</At>
+      <At y={130}>Copyright © {originalDate ? originalDate.slice(0, 4) : '2024'} {author || 'Thomas Willard'}</At>
       <At y={150}>ISBN</At>
       <At y={258}>Layout and Design by: Tom Willard (tom@stropper.com)</At>
     </Page>
@@ -248,7 +248,7 @@ function AllPages({ book, coverImages, contents, date, author, originalDate }) {
   return (
     <>
       <Cover coverImages={coverImages} contents={contents} date={date} author={author} originalDate={originalDate} />
-      <Copyright />
+      <Copyright author={author} originalDate={originalDate} />
       <Preface />
       {book.catalogue.map((entries, k) => (
         <CataloguePage key={`c${k}`} number={FIRST_CATALOGUE_PAGE + k} entries={entries} />
@@ -456,7 +456,7 @@ export default function ClassicBook({ items, contents, allPictures }) {
             <Cover coverImages={coverImages} contents={contents} date={date} author={author} originalDate={originalDate} />
           </Thumb>
           <Thumb label="Page 2 · Copyright" scale={scale}>
-            <Copyright />
+            <Copyright author={author} originalDate={originalDate} />
           </Thumb>
           <Thumb label="Page 3 · Preface" scale={scale}>
             <Preface />
