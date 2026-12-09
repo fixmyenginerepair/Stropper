@@ -22,15 +22,26 @@ const th = 'whitespace-nowrap border-b border-hair px-3 py-2.5 text-left text-[1
 const td = 'px-3 py-2 align-middle';
 const btn = 'flex h-10 items-center gap-2 rounded-lg border border-hair bg-white px-3 text-sm font-medium text-ink transition-colors hover:border-oxblood hover:text-oxblood disabled:opacity-50';
 
+// "2010-10-19" is a calendar day: show it as that day, not shifted by the time zone.
+const showDate = (v) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
+  return (m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v)).toLocaleDateString();
+};
+
 function cellValue(col, row) {
   const v = row[col.key];
+  if (col.kind === 'paid') {
+    // Total actually paid for every copy (old site's cost1 + cost2 + cost3).
+    const total = [row.cost1, row.cost2, row.cost3].reduce((s, n) => s + (Number(n) > 0 ? Number(n) : 0), 0);
+    return total ? `$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : <span className="text-steel/50">—</span>;
+  }
   if (col.kind === 'thumb') {
     const src = Array.isArray(v) ? v[0] : v;
     return src ? <img src={src} alt="" loading="lazy" className="h-10 w-10 rounded border border-hair object-cover" /> : <span className="block h-10 w-10 rounded border border-hair bg-frost" />;
   }
   if (v === null || v === undefined || v === '') return <span className="text-steel/50">—</span>;
   if (col.kind === 'money') return `$${Number(v).toLocaleString('en-US')}`;
-  if (col.kind === 'date') return new Date(v).toLocaleDateString();
+  if (col.kind === 'date') return showDate(v);
   if (col.kind === 'bool' || typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Array.isArray(v)) return v.join(', ');
   return String(v);
