@@ -6,7 +6,6 @@ import { copiesOf, FOUNDER_COLLECTION } from '@/lib/collectionCounts';
 import { priceToday, NOW_YEAR } from '@/lib/inflation';
 import { sharpenerPath } from '@/lib/slugs';
 
-const FIELDS = ['name', 'type', 'legacy_id', 'collection', 'copies', 'cost1', 'cost2', 'cost3', 'value', 'value_low', 'value_high', 'added_date'];
 const num = (n) => (Number(n) > 0 ? Number(n) : 0);
 const money = (n) => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 const money2 = (n) => `$${(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -66,7 +65,7 @@ export default function CollectionStatsPanel() {
         let cursor;
         do {
           const page = await limited(() =>
-            base44.entities.Sharpener.filter({}, { sort: 'name', limit: 200, fields: FIELDS, ...(cursor ? { cursor } : {}) })
+            base44.entities.Sharpener.filter({}, { sort: 'name', limit: 200, ...(cursor ? { cursor } : {}) })
           );
           all = all.concat(page.items || []);
           cursor = page.has_more ? page.next_cursor : null;
