@@ -22,7 +22,9 @@ export async function buildSearchQuery(filters) {
 
 export const SORT_PARAMS = {
   name: 'name',
-  updated: '-updated_date',
+  // "updated" is kept as the URL value so old links still work; it now means the date
+  // the piece was added to the collection (old stropper.com adddate), newest first.
+  updated: '-added_date',
   rarity: '-rarity',
   value: '-value',
 };
@@ -87,7 +89,7 @@ export function buildQuery(filters, makerIds = []) {
   if (filters.updated) {
     const since = new Date();
     since.setDate(since.getDate() - Number(filters.updated));
-    query.updated_date = { $gte: since.toISOString() };
+    query.added_date = { $gte: since.toISOString().slice(0, 10) };
   }
 
   return query;
