@@ -7,7 +7,7 @@ export default function RecentSharpeners() {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    base44.entities.Sharpener.list({ sort: '-created_date', limit: 4 }).then((page) =>
+    base44.entities.Sharpener.list({ sort: '-added_date', limit: 4 }).then((page) =>
       setItems(page.items || [])
     );
   }, []);
@@ -26,7 +26,7 @@ export default function RecentSharpeners() {
             to="/browse?sort=updated"
             className="text-sm font-semibold text-oxblood underline decoration-oxblood/30 underline-offset-4 hover:decoration-oxblood"
           >
-            Recently updated
+            All recent additions
           </Link>
         </div>
 
