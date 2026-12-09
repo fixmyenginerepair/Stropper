@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Archive, BookOpen, BookMarked, Factory, FileBadge, Hash, LayoutDashboard, Lock, LogOut, Megaphone, Scissors, Users,
+  Archive, BookOpen, BookMarked, DollarSign, Factory, FileBadge, Hash, LayoutDashboard, Lock, LogOut, Megaphone, Scissors, Users,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import EntityManager from '@/components/admin/EntityManager';
 import CollectorsPanel from '@/components/admin/CollectorsPanel';
 import CountsPanel from '@/components/admin/CountsPanel';
+import CollectionStatsPanel from '@/components/admin/CollectionStatsPanel';
 import { ADMIN_ENTITIES } from '@/lib/adminConfig';
 import { cached, limited } from '@/lib/limited';
 import BookSection from '@/components/home/BookSection';
@@ -15,6 +16,7 @@ import { sharpenerPath } from '@/lib/slugs';
 const TABS = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'counts', label: 'Collection counts', icon: Hash },
+  { key: 'stats', label: 'Collection statistics', icon: DollarSign },
   { key: 'Sharpener', label: 'Sharpeners', icon: Scissors },
   { key: 'Maker', label: 'Makers', icon: Factory },
   { key: 'Patent', label: 'Patents', icon: FileBadge },
@@ -42,7 +44,7 @@ function Overview({ goTo }) {
       c('ads', () => base44.entities.PeriodAd.count({})),
       c('collectors', () => base44.entities.Collector.count({})),
       c('pending', () => base44.entities.Collector.count({ approved: { $ne: true } })),
-      limited(() => S.filter({}, '-updated_date', 8)),
+      limited(() => S.filter({ added_date: { $exists: true, $ne: null } }, '-added_date', 8)),
     ]).then(([sharpeners, noPhoto, doubles, makers, articles, drafts, ads, collectors, pending, latest]) => {
       setStats({ sharpeners, noPhoto, doubles, makers, articles, drafts, ads, collectors, pending });
       setRecent(latest || []);
@@ -63,6 +65,7 @@ function Overview({ goTo }) {
         {tile('Sharpeners', stats?.sharpeners?.toLocaleString(), 'Sharpener',
           stats && [stats.noPhoto ? `${stats.noPhoto} without photos` : null, `${stats.doubles} on swap list`].filter(Boolean).join(' · '))}
         {tile('Collection counts', 'Open', 'counts', 'Different pieces & total count')}
+        {tile('Collection statistics', 'Open', 'stats', 'Actual cost & what it is worth today')}
         {tile('Makers', stats?.makers, 'Maker')}
         {tile('Articles', stats?.articles, 'Article', stats?.drafts ? `${stats.drafts} drafts` : null)}
         {tile('Period ads', stats?.ads, 'PeriodAd')}
@@ -70,13 +73,13 @@ function Overview({ goTo }) {
 
       </div>
 
-      <h2 className="mt-10 font-heading text-lg font-bold text-ink">Recently changed sharpeners</h2>
+      <h2 className="mt-10 font-heading text-lg font-bold text-ink">Recently added to the collection</h2>
       <ul className="mt-3 divide-y divide-hair rounded-[10px] border border-hair bg-white">
         {recent.map((r) => (
           <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-[14px]">
             {r.images?.[0] ? <img src={r.images[0]} alt="" className="h-9 w-9 rounded border border-hair object-cover" /> : <span className="h-9 w-9 rounded border border-hair bg-frost" />}
             <Link to={sharpenerPath(r)} className="flex-1 truncate text-ink hover:text-oxblood">{r.name}</Link>
-            <span className="text-[12.5px] text-steel">{r.updated_date ? new Date(r.updated_date).toLocaleString() : ''}</span>
+            <span className="text-[12.5px] text-steel">{r.added_date ? (() => { const [y, m, d] = r.added_date.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(); })() : ''}</span>
           </li>
         ))}
         {!recent.length && <li className="px-4 py-6 text-center text-steel">Loading…</li>}
@@ -169,6 +172,7 @@ export default function Admin() {
           {current.key === 'overview' && <Overview goTo={goTo} />}
           {current.key === 'Collector' && <CollectorsPanel me={me} />}
           {current.key === 'counts' && <CountsPanel />}
+          {current.key === 'stats' && <CollectionStatsPanel />}
           {current.key === 'book' && (
             <div className="overflow-hidden rounded-[12px]">
               <BookSection />
