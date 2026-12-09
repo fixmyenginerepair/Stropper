@@ -165,7 +165,7 @@ export function rarityBandValues(rarity) {
 
 export const SORT_OPTIONS = [
   { value: 'name', label: 'Name A–Z' },
-  { value: 'updated', label: 'Recently updated' },
+  { value: 'updated', label: 'Recently added' },
   { value: 'rarity', label: 'Rarity' },
   { value: 'value', label: 'Value' },
 ];
