@@ -166,7 +166,7 @@ export default function FilterPanel({ values, onApply, onClear }) {
       />
 
       <label htmlFor="filter-updated" className={labelClass}>
-        Updated within
+        Added within
       </label>
       <select
         id="filter-updated"
@@ -178,6 +178,7 @@ export default function FilterPanel({ values, onApply, onClear }) {
         <option value="7">Last 7 days</option>
         <option value="30">Last 30 days</option>
         <option value="90">Last 90 days</option>
+        <option value="365">Last year</option>
       </select>
 
       <button
