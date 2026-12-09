@@ -99,7 +99,7 @@ function BookBuilder() {
       ? 'A-Z'
       : scope === 'selection'
         ? 'Selected entries'
-        : [filters.q, filters.letter, filters.country, filters.type, filters.collector, filters.updated && `Updates Since: ${filters.updated}`]
+        : [filters.q, filters.letter, filters.country, filters.type, filters.collector, filters.updated && `Added in the last ${filters.updated} days`]
             .filter(Boolean)
             .join('  ') || 'A-Z';
 
