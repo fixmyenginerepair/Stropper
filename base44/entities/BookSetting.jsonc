@@ -1,0 +1,44 @@
+{
+  "name": "BookSetting",
+  "properties": {
+    "author": {
+      "default": "Thomas V. Willard",
+      "description": "Author shown on the title page",
+      "type": "string"
+    },
+    "original_date": {
+      "description": "Date the book was first made (shown on the title page with the author)",
+      "format": "date",
+      "type": "string"
+    },
+    "print_date": {
+      "description": "Date stamped at the bottom of the title page; blank = today",
+      "format": "date",
+      "type": "string"
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "type": "object"
+}

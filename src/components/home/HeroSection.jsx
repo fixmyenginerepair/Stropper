@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { RotateCcw, Search } from 'lucide-react';
 
 const HERO_IMAGE =
   'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/405754d86_stropper-hero.jpg';
@@ -19,7 +19,18 @@ const CHIPS = [
 
 export default function HeroSection() {
   const [query, setQuery] = useState('');
+  const [ended, setEnded] = useState(false);
+  const videoRef = useRef(null);
   const navigate = useNavigate();
+
+  // The film runs once, from its opening frame to its last, then offers a replay.
+  const replay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setEnded(false);
+    video.currentTime = 0;
+    video.play();
+  };
 
   const submit = (event) => {
     event.preventDefault();
@@ -28,7 +39,7 @@ export default function HeroSection() {
 
   return (
     <section className="bg-navy text-white">
-      <div className="archive-container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:py-24">
+      <div className="archive-container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14 lg:py-24">
         <div>
           <p className="eyebrow text-white/55">The world of razor sharpeners</p>
           <h1 className="mt-4 max-w-2xl break-words font-heading text-[1.95rem] font-bold leading-[1.1] sm:mt-5 sm:text-5xl lg:text-[3.4rem]">
@@ -72,18 +83,29 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div data-no-zoom className="relative h-[260px] overflow-hidden rounded-[12px] sm:h-[420px] lg:h-[480px]">
+        <div data-no-zoom className="relative h-[210px] overflow-hidden rounded-[12px] sm:h-[300px] lg:h-[380px]">
           <video
+            ref={videoRef}
             src={HERO_VIDEO}
             poster={HERO_IMAGE}
             autoPlay
             muted
-            loop
             playsInline
             preload="metadata"
+            onEnded={() => setEnded(true)}
             aria-label="A barber stropping a straight razor on a two-sided hanging strop, linen side then leather"
             className="absolute inset-0 h-full w-full object-cover"
           />
+          {ended && (
+            <button
+              type="button"
+              onClick={replay}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/45 text-white transition-colors hover:bg-navy/60"
+            >
+              <RotateCcw className="h-6 w-6" />
+              <span className="text-[13px] font-semibold tracking-wide">Play the film again</span>
+            </button>
+          )}
           <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15" />
         </div>
       </div>
