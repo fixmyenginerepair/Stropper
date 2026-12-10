@@ -1,6 +1,6 @@
 import HeroSection from '@/components/home/HeroSection';
 import TypeGrid from '@/components/home/TypeGrid';
-import ArchiveInterlude from '@/components/home/ArchiveInterlude';
+import FilmBand from '@/components/home/FilmBand';
 import RecentSharpeners from '@/components/home/RecentSharpeners';
 import FeaturedCarousel from '@/components/home/FeaturedCarousel';
 import AdShowcase from '@/components/home/AdShowcase';
@@ -34,7 +34,7 @@ export default function Home() {
       <HeroSection />
       <FoundOne />
       <TypeGrid />
-      <ArchiveInterlude />
+      <FilmBand />
       <RecentSharpeners />
       <FeaturedCarousel />
       <AdShowcase />

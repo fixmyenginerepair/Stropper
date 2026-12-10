@@ -1,14 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RotateCcw, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { Image } from '@/components/ui/image';
 
 const HERO_IMAGE =
-  'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/405754d86_stropper-hero.jpg';
-
-// The premiere film: a barber stropping a straight razor on a two-sided hanging strop,
-// linen side then leather (v2, Dec 2026 — replaced the first film's stubby blade).
-const HERO_VIDEO =
-  'https://media.base44.com/videos/public/6aef7ea3490a3928d32a4982/2bfbf9d2732b6e27480f5b1ab766ea5a_Barber_Strop_Film_v2.mp4';
+  'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/c4c7a672558f0225c38826098111516e_generated_image.png';
 
 const CHIPS = [
   { label: 'Rollers', to: '/browse?type=Rollers' },
@@ -19,18 +15,7 @@ const CHIPS = [
 
 export default function HeroSection() {
   const [query, setQuery] = useState('');
-  const [ended, setEnded] = useState(false);
-  const videoRef = useRef(null);
   const navigate = useNavigate();
-
-  // The film runs once, from its opening frame to its last, then offers a replay.
-  const replay = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    setEnded(false);
-    video.currentTime = 0;
-    video.play();
-  };
 
   const submit = (event) => {
     event.preventDefault();
@@ -84,28 +69,12 @@ export default function HeroSection() {
         </div>
 
         <div data-no-zoom className="relative h-[210px] overflow-hidden rounded-[12px] sm:h-[300px] lg:h-[380px]">
-          <video
-            ref={videoRef}
-            src={HERO_VIDEO}
-            poster={HERO_IMAGE}
-            autoPlay
-            muted
-            playsInline
-            preload="metadata"
-            onEnded={() => setEnded(true)}
-            aria-label="A barber stropping a straight razor on a two-sided hanging strop, linen side then leather"
-            className="absolute inset-0 h-full w-full object-cover"
+          <Image
+            src={HERO_IMAGE}
+            alt="Antique razor blade sharpeners, a carborundum hone and a leather strop laid out on dark walnut beside a period trade catalogue"
+            className="h-full w-full object-cover"
+            fittingType="fill"
           />
-          {ended && (
-            <button
-              type="button"
-              onClick={replay}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-navy/45 text-white transition-colors hover:bg-navy/60"
-            >
-              <RotateCcw className="h-6 w-6" />
-              <span className="text-[13px] font-semibold tracking-wide">Play the film again</span>
-            </button>
-          )}
           <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15" />
         </div>
       </div>
