@@ -165,22 +165,6 @@ export default function FilterPanel({ values, onApply, onClear }) {
         className={`mt-2 ${fieldClass}`}
       />
 
-      <label htmlFor="filter-updated" className={labelClass}>
-        Added within
-      </label>
-      <select
-        id="filter-updated"
-        value={values.updated}
-        onChange={(e) => onApply({ updated: e.target.value })}
-        className={`mt-2 ${fieldClass}`}
-      >
-        <option value="">Any time</option>
-        <option value="7">Last 7 days</option>
-        <option value="30">Last 30 days</option>
-        <option value="90">Last 90 days</option>
-        <option value="365">Last year</option>
-      </select>
-
       <button
         type="submit"
         className="mt-6 h-11 w-full rounded-lg bg-oxblood text-sm font-semibold text-white transition-colors hover:bg-oxblood-dark"
