@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 
+// A curated plate of sharpeners, hones, strops and razors — the archive in one frame.
 const HERO_IMAGE =
-  'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/c4c7a672558f0225c38826098111516e_generated_image.png';
+  'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/3cb1da828c1b7488a4769004f57ad9a7_generated_image.png';
 
 const CHIPS = [
   { label: 'Rollers', to: '/browse?type=Rollers' },
@@ -71,7 +72,7 @@ export default function HeroSection() {
         <div data-no-zoom className="relative h-[210px] overflow-hidden rounded-[12px] sm:h-[300px] lg:h-[380px]">
           <Image
             src={HERO_IMAGE}
-            alt="Antique razor blade sharpeners, a carborundum hone and a leather strop laid out on dark walnut beside a period trade catalogue"
+            alt="A cast-iron roller sharpener, a carborundum hone in its wooden box, a brass safety razor sharpener, a leather paddle strop and glass hone laid out on navy wool"
             className="h-full w-full object-cover"
             fittingType="fill"
           />
