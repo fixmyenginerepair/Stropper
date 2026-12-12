@@ -32,7 +32,7 @@ function setTag(selector, attr, name, value) {
   }
 }
 
-const DEFAULT_OG_IMAGE = 'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/ca3cb62fc_stropper-og.jpg';
+const DEFAULT_OG_IMAGE = 'https://media.base44.com/images/public/6aef7ea3490a3928d32a4982/8417e0b3efe885af619a7f55f4c14f9b_generated_image.png';
 
 // Canonical address, share image, page URL and structured data (JSON-LD) for
 // one record page. Returns a cleanup function that puts the site defaults back
