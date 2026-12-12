@@ -20,7 +20,8 @@ export default function CountsPanel() {
   const [countFilter, setCountFilter] = useState('');
   const [shown, setShown] = useState(PAGE);
   const [saving, setSaving] = useState({});
-  const timers = useRef({});
+  const pending = useRef({});
+  const flushTimer = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,22 +72,46 @@ export default function CountsPanel() {
 
   useEffect(() => setShown(PAGE), [q, type, owner, countFilter]);
 
+  const markRows = (ids, status) =>
+    setSaving((s) => {
+      const next = { ...s };
+      ids.forEach((id) => { next[id] = status; });
+      return next;
+    });
+
+  // All counts edited in one burst go up as a single save, and a refused save
+  // is retried once instead of five times, so editing many rows can't flood the API.
+  const flush = async () => {
+    const edits = pending.current;
+    pending.current = {};
+    const ids = Object.keys(edits);
+    if (!ids.length) return;
+    markRows(ids, 'saving');
+    try {
+      await limited(
+        () => base44.entities.Sharpener.bulkUpdate(ids.map((id) => ({ id, copies: edits[id] }))),
+        { retries: 1 }
+      );
+      clearCache('stats:');
+      clearCache('counts:');
+      markRows(ids, 'saved');
+    } catch {
+      markRows(ids, 'error');
+    }
+  };
+
+  useEffect(() => () => {
+    clearTimeout(flushTimer.current);
+    flush();
+  }, []);
+
   const setCopies = (id, value) => {
     const n = value === '' ? '' : Math.max(0, Math.floor(Number(value)));
     if (n !== '' && !Number.isFinite(n)) return;
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, copies: n } : r)));
-    clearTimeout(timers.current[id]);
-    timers.current[id] = setTimeout(async () => {
-      setSaving((s) => ({ ...s, [id]: 'saving' }));
-      try {
-        await limited(() => base44.entities.Sharpener.update(id, { copies: n === '' ? 1 : n }));
-        clearCache('stats:');
-        clearCache('counts:');
-        setSaving((s) => ({ ...s, [id]: 'saved' }));
-      } catch {
-        setSaving((s) => ({ ...s, [id]: 'error' }));
-      }
-    }, 600);
+    pending.current[id] = n === '' ? 1 : n;
+    clearTimeout(flushTimer.current);
+    flushTimer.current = setTimeout(flush, 600);
   };
 
   if (error) return <p className="rounded-[10px] border border-hair bg-white p-6 text-oxblood">{error}</p>;

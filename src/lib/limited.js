@@ -52,13 +52,13 @@ const retryDelay = (err, attempt) => {
 };
 
 /** Run one Base44 call through the limiter, retrying if rate-limited. */
-export async function limited(fn) {
+export async function limited(fn, { retries = MAX_RETRIES } = {}) {
   for (let attempt = 0; ; attempt += 1) {
     await slot();
     try {
       return await fn();
     } catch (err) {
-      if (!isRateLimit(err) || attempt >= MAX_RETRIES) throw err;
+      if (!isRateLimit(err) || attempt >= retries) throw err;
       await sleep(retryDelay(err, attempt));
     } finally {
       release();
