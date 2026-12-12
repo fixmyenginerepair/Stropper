@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import FilterPanel from '@/components/browse/FilterPanel';
+import ActiveFilters from '@/components/browse/ActiveFilters';
 import Pagination from '@/components/browse/Pagination';
 import SharpenerCard from '@/components/SharpenerCard';
 import { PAGE_SIZE, SORT_OPTIONS } from '@/lib/archive';
@@ -82,7 +83,12 @@ export default function Browse() {
         </aside>
 
         <div>
-          <div className="flex flex-col gap-4 border-b border-hair pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <ActiveFilters
+            values={filters}
+            onRemove={(key) => apply({ [key]: '' })}
+            onClear={clear}
+          />
+          <div className="mt-4 flex flex-col gap-4 border-b border-hair pb-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[15px] text-ink">
               <span className="font-semibold">{loading ? '…' : total}</span> sharpeners
               <span className="text-steel"> · sorted {sortLabel}</span>

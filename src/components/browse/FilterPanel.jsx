@@ -18,6 +18,10 @@ export default function FilterPanel({ values, onApply, onClear }) {
   const [word, setWord] = useState(values.q);
   const [collector, setCollector] = useState(values.collector);
   const [open, setOpen] = useState(false);
+  // How many filters are narrowing the results, shown on the phone toggle.
+  const activeCount = ['q', 'letter', 'country', 'type', 'rarity', 'collector'].filter(
+    (key) => values[key]
+  ).length;
 
   useEffect(() => setWord(values.q), [values.q]);
   useEffect(() => setCollector(values.collector), [values.collector]);
@@ -29,7 +33,7 @@ export default function FilterPanel({ values, onApply, onClear }) {
 
   return (
     <form onSubmit={submit} className="rounded-[10px] border border-hair bg-white p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3 lg:hidden">
+      <div className="flex items-center justify-between gap-3 sm:hidden">
         <h2 className="font-heading text-lg font-bold text-ink">Filters</h2>
         <button
           type="button"
@@ -37,12 +41,12 @@ export default function FilterPanel({ values, onApply, onClear }) {
           className="h-9 rounded-lg border border-hair px-3 text-[13px] font-semibold text-ink transition-colors hover:border-oxblood hover:text-oxblood"
           aria-expanded={open}
         >
-          {open ? 'Hide' : 'Show'}
+          {open ? 'Hide' : 'Show'} filters{activeCount ? ` (${activeCount})` : ''}
         </button>
       </div>
 
-      <div className={open ? 'block' : 'hidden lg:block'}>
-      <h2 className="hidden font-heading text-lg font-bold text-ink lg:block">Filters</h2>
+      <div className={open ? 'block' : 'hidden sm:block'}>
+      <h2 className="hidden font-heading text-lg font-bold text-ink sm:block">Filters</h2>
 
       <label htmlFor="filter-word" className={labelClass}>
         Search word
@@ -77,7 +81,7 @@ export default function FilterPanel({ values, onApply, onClear }) {
       </div>
 
       <label htmlFor="filter-country" className={labelClass}>
-        Country
+        Country of origin
       </label>
       <select
         id="filter-country"
