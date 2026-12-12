@@ -4,6 +4,7 @@ import {
   ArrowDown, ArrowUp, Copy, Download, ExternalLink, Loader2, Pencil, Plus, Search, Trash2, Upload, X,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { formatDate } from '@/lib/datetime';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -22,11 +23,8 @@ const th = 'whitespace-nowrap border-b border-hair px-3 py-2.5 text-left text-[1
 const td = 'px-3 py-2 align-middle';
 const btn = 'flex h-10 items-center gap-2 rounded-lg border border-hair bg-white px-3 text-sm font-medium text-ink transition-colors hover:border-oxblood hover:text-oxblood disabled:opacity-50';
 
-// "2010-10-19" is a calendar day: show it as that day, not shifted by the time zone.
-const showDate = (v) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
-  return (m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v)).toLocaleDateString();
-};
+// Days and moments read in Central time; a plain calendar day keeps its own date.
+const showDate = (v) => formatDate(v);
 
 function cellValue(col, row) {
   const v = row[col.key];

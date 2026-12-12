@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { todayISO } from '@/lib/datetime';
 import {
   FIRST_CATALOGUE_PAGE,
   LINE_H,
@@ -24,10 +25,6 @@ const COVER_FRAME = { top: 39, height: 232 };
 const COVER_Y_SHIFT = (PAGE_H - COVER_FRAME.height) / 2 - COVER_FRAME.top;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const todayISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 // Dad's date("j F Y") -> "8 December 2026"
 const longDate = (iso) => {
   if (!iso) return '';
@@ -484,4 +481,3 @@ export default function ClassicBook({ items, contents, allPictures }) {
     </div>
   );
 }
-

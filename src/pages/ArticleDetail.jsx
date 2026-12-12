@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { setPageMeta } from '@/lib/pageMeta';
 import { base44 } from '@/api/base44Client';
 import Markdown, { SourceList } from '@/components/history/Markdown';
+import { formatDate } from '@/lib/datetime';
 
 export default function ArticleDetail() {
   const { slug } = useParams();
@@ -64,7 +65,7 @@ export default function ArticleDetail() {
           {article.summary && <p className="mt-4 text-[18px] leading-relaxed text-steel">{article.summary}</p>}
           <p className="mt-5 text-[13px] text-steel">
             {article.author}
-            {article.published_date && ` · ${new Date(`${article.published_date}T12:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`}
+            {article.published_date && ` · ${formatDate(article.published_date, { month: 'long' })}`}
           </p>
 
           <div className="mt-6 border-t border-hair pt-2">

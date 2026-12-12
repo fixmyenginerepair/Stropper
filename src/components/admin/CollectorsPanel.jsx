@@ -4,6 +4,7 @@ import { Link2, Loader2, Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import RecordForm, { inputClass } from '@/components/admin/RecordForm';
 import { ADMIN_ENTITIES } from '@/lib/adminConfig';
+import { formatDate } from '@/lib/datetime';
 
 // Collectors & access: one table of collector listings and sign-in accounts.
 // Role (Admin / Collector), approval, linked account, invites, add / edit / delete.
@@ -195,7 +196,7 @@ export default function CollectorsPanel({ me }) {
                   <span className="font-medium text-ink">{r.name}</span>
                   {r.self && <span className="ml-2 text-[11px] text-steel">(you)</span>}
                   <div className="text-[12px] text-steel">
-                    Account only — no collector listing{r.joined ? ` · joined ${new Date(r.joined).toLocaleDateString()}` : ''}
+                    Account only — no collector listing{r.joined ? ` · joined ${formatDate(r.joined)}` : ''}
                   </div>
                 </td>
                 <td className="px-3 py-2 text-steel">—</td>

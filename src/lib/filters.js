@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { PAGE_SIZE, rarityBandValues } from '@/lib/archive';
+import { todayISO } from '@/lib/datetime';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -87,9 +88,7 @@ export function buildQuery(filters, makerIds = []) {
     query.collection = { $regex: `^${filters.collector}`, $options: 'i' };
   }
   if (filters.updated) {
-    const since = new Date();
-    since.setDate(since.getDate() - Number(filters.updated));
-    query.added_date = { $gte: since.toISOString().slice(0, 10) };
+    query.added_date = { $gte: todayISO(-Number(filters.updated)) };
   }
 
   return query;

@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-
-const formatDate = (iso) => {
-  if (!iso) return '';
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-};
+import { formatDateTime } from '@/lib/datetime';
 
 const initials = (name) =>
   (name || '?')
@@ -164,7 +156,7 @@ export default function CommentsSection({ sharpenerId }) {
                         </span>
                       )}
                       <span className="text-[12px] text-steel">
-                        {formatDate(comment.created_date)}
+                        {formatDateTime(comment.created_date)}
                       </span>
                     </div>
                     <p className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-ink/85">

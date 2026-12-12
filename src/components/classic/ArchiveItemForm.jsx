@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { base44 } from '@/api/base44Client';
 import { KIND_LABELS, KIND_ORDER, sha256 } from '@/lib/archiveRegister';
+import { todayISO } from '@/lib/datetime';
 
 const field =
   'mt-1 w-full rounded-lg border border-hair bg-white px-3 py-2 text-[14px] text-ink outline-none focus:border-oxblood';
@@ -33,7 +34,7 @@ export default function ArchiveItemForm({ open, item, onClose, onSaved }) {
           file_name: file.name,
           bytes: file.size,
           checksum: await sha256(file),
-          captured_date: new Date().toISOString().slice(0, 10),
+          captured_date: todayISO(),
         };
       }
       if (item) await base44.entities.ArchiveItem.update(item.id, payload);

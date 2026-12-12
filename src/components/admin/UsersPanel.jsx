@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, UserPlus } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { inputClass } from '@/components/admin/RecordForm';
+import { formatDate } from '@/lib/datetime';
 
 const th = 'whitespace-nowrap border-b border-hair px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-steel';
 
@@ -93,7 +94,7 @@ export default function UsersPanel({ me }) {
                     <option value="admin">Admin</option>
                   </select>
                 </td>
-                <td className="px-3 py-2 text-steel">{u.created_date ? new Date(u.created_date).toLocaleDateString() : ''}</td>
+                <td className="px-3 py-2 text-steel">{formatDate(u.created_date)}</td>
               </tr>
             ))}
           </tbody>

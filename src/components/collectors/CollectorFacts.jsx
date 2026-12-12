@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react';
 import { contactHref } from '@/lib/collectors';
+import { formatDate } from '@/lib/datetime';
 
 function Fact({ label, children }) {
   return (
@@ -14,7 +15,7 @@ function Fact({ label, children }) {
 
 export default function CollectorFacts({ collector, total }) {
   const listed = collector.created_date
-    ? new Date(collector.created_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+    ? formatDate(collector.created_date, { month: 'long', day: undefined })
     : null;
 
   return (

@@ -1,3 +1,5 @@
+import { formatDate } from '@/lib/datetime';
+
 export const COUNTRY_NAMES = {
   US: 'United States',
   GB: 'Great Britain',
@@ -27,7 +29,7 @@ export function googlePatentsUrl(p) {
 
 export function formatGrantDate(p) {
   if (p.grant_date) {
-    return new Date(`${p.grant_date}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    return formatDate(p.grant_date, { month: 'long' });
   }
   return p.year ? String(p.year) : '';
 }
