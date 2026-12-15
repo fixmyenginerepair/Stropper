@@ -17,7 +17,9 @@ const PRINTED_FIELDS = [
   'images',
 ];
 
-const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+// Blank, missing and stray spaces all count as the same value.
+const tidy = (v) => JSON.stringify(typeof v === 'string' ? v.trim() : v ?? '');
+const same = (a, b) => tidy(a) === tidy(b);
 
 /** True when a save changes something the book prints. */
 export function changesThePage(patch, original) {
