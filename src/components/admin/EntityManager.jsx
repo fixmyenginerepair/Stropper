@@ -14,6 +14,7 @@ import Pagination from '@/components/browse/Pagination';
 import { allFields, choicesFor, fieldByKey } from '@/lib/adminConfig';
 import { downloadCsv, parseCsv, toCsv } from '@/lib/csv';
 import { clearCache, limited } from '@/lib/limited';
+import { stampAddition, stampEdit } from '@/lib/bookChanges';
 
 const PAGE = 50;
 const SYSTEM_FIELDS = ['id', 'created_date', 'updated_date', 'created_by'];
@@ -156,6 +157,7 @@ export default function EntityManager({ entityName, config, onChanged }) {
     SYSTEM_FIELDS.forEach((k) => delete copy[k]);
     if (config.titleField) copy[config.titleField] = `${copy[config.titleField] || ''} (copy)`;
     if ('legacy_id' in copy) delete copy.legacy_id;
+    delete copy.added_date; // a new entry gets its own date
     setEditor({ open: true, record: copy, mode: 'create' });
   };
 
@@ -170,7 +172,9 @@ export default function EntityManager({ entityName, config, onChanged }) {
     setBusy('Updating…');
     try {
       for (let i = 0; i < ids.length; i += 200) {
-        const batch = ids.slice(i, i + 200).map((id) => ({ id, [bulk.field]: value }));
+        const batch = ids.slice(i, i + 200).map((id) =>
+          stampEdit(entityName, { id, [bulk.field]: value }, rows.find((r) => r.id === id))
+        );
         await limited(() => entity.bulkUpdate(batch));
       }
       setBulk({ field: '', value: '' });
@@ -233,11 +237,17 @@ export default function EntityManager({ entityName, config, onChanged }) {
         setBusy('Importing…');
         try {
           for (let i = 0; i < creates.length; i += 200) {
-            const batch = creates.slice(i, i + 200);
+            const batch = creates.slice(i, i + 200).map((r) => stampAddition(entityName, r));
             await limited(() => entity.bulkCreate(batch));
           }
           for (let i = 0; i < updates.length; i += 200) {
-            const batch = updates.slice(i, i + 200);
+            let batch = updates.slice(i, i + 200);
+            if (entityName === 'Sharpener') {
+              // Compare with what is stored, so re-importing an export marks only the rows that changed.
+              const stored = await limited(() => entity.filter({ id: { $in: batch.map((r) => r.id) } }, 'name', 200));
+              const byId = new Map((stored || []).map((r) => [r.id, r]));
+              batch = batch.map((r) => stampEdit(entityName, r, byId.get(r.id)));
+            }
             await limited(() => entity.bulkUpdate(batch));
           }
           await refresh(`Imported: ${creates.length} added, ${updates.length} updated.`);
