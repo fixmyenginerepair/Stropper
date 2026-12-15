@@ -425,8 +425,11 @@ export default function ClassicBook({ items, contents, allPictures }) {
             <>
               <span className="font-semibold">{totalPages} pages</span> · {book.pictures} pictures ·
               index starts on page {indexStart}
-              {book.skipped > 0 && (
-                <span className="text-steel"> · {book.skipped} entries without a photo left out</span>
+              {book.skipped.length > 0 && (
+                <span className="text-steel">
+                  {' '}· {book.skipped.length} without a photo left out
+                  {book.skipped.length <= 12 && `: ${book.skipped.join(', ')}`}
+                </span>
               )}
             </>
           ) : (
