@@ -7,7 +7,11 @@ import FilterPanel from '@/components/browse/FilterPanel';
 import BookEntry from '@/components/book/BookEntry';
 import BookCover from '@/components/book/BookCover';
 import ClassicBook from '@/components/book/ClassicBook';
+import ChangesFilter from '@/components/book/ChangesFilter';
 import { buildSearchQuery, readFilters } from '@/lib/filters';
+import { onlyChangesSince } from '@/lib/bookChanges';
+import useChangesSince from '@/lib/useChangesSince';
+import { formatDate } from '@/lib/datetime';
 
 // Printing the book is for admins only.
 export default function Book() {
@@ -50,6 +54,10 @@ function BookBuilder() {
     return l === 'full' || l === 'compact' ? l : 'classic';
   });
   const [allPictures, setAllPictures] = useState(true);
+  const [changesOnly, setChangesOnly] = useState(false);
+  const [since, saveSince] = useChangesSince();
+  // Empty unless the book is limited to additions and edits.
+  const changedSince = changesOnly ? since : '';
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -65,7 +73,8 @@ function BookBuilder() {
 
     // Page through every match so "The entire archive" includes all of it.
     const fetchAll = async () => {
-      const query = await queryForThisBook();
+      const base = await queryForThisBook();
+      const query = changedSince ? onlyChangesSince(base, changedSince) : base;
       let all = [];
       let cursor;
       do {
@@ -89,12 +98,12 @@ function BookBuilder() {
     return () => {
       cancelled = true;
     };
-  }, [scope, idsParam, JSON.stringify(filters)]);
+  }, [scope, idsParam, JSON.stringify(filters), changedSince]);
 
   const print = () => window.print();
 
   // The cover's "Contents:" line, as Dad's code built it from the search choices.
-  const contents =
+  const searchContents =
     scope === 'all'
       ? 'A-Z'
       : scope === 'selection'
@@ -102,6 +111,9 @@ function BookBuilder() {
         : [filters.q, filters.letter, filters.country, filters.type, filters.collector, filters.updated && `Added in the last ${filters.updated} days`]
             .filter(Boolean)
             .join('  ') || 'A-Z';
+  const contents = changedSince
+    ? `${searchContents === 'A-Z' ? '' : `${searchContents} — `}Additions & edits since ${formatDate(changedSince)}`
+    : searchContents;
 
   return (
     <div className="archive-container py-12 lg:py-16">
@@ -152,6 +164,15 @@ function BookBuilder() {
               />
               Only the filters below
             </label>
+            <ChangesFilter
+              checked={changesOnly}
+              onChecked={(on) => {
+                setChangesOnly(on);
+                if (on) saveSince(since);
+              }}
+              since={since}
+              onSince={saveSince}
+            />
           </div>
 
           <div className="rounded-[10px] border border-hair bg-white p-5">
@@ -246,7 +267,9 @@ function BookBuilder() {
               </p>
             ) : items.length === 0 ? (
               <p className="rounded-[10px] border border-hair bg-white p-10 text-center text-sm text-steel">
-                No sharpeners match these filters.
+                {changedSince
+                  ? `Nothing here has been added or edited since ${formatDate(changedSince)}.`
+                  : 'No sharpeners match these filters.'}
               </p>
             ) : layout === 'classic' ? (
               <ClassicBook items={items} contents={contents} allPictures={allPictures} />
