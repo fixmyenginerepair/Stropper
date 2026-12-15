@@ -6,6 +6,11 @@
       "description": "Author shown on the title page",
       "type": "string"
     },
+    "changes_since": {
+      "description": "First day covered when the book is limited to additions and edits",
+      "format": "date",
+      "type": "string"
+    },
     "original_date": {
       "description": "Date the book was first made (shown on the title page with the author)",
       "format": "date",
