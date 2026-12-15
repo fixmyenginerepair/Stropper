@@ -8,6 +8,7 @@ export default function ChangesFilter({ checked, onChecked, since, onSince }) {
         <input
           type="checkbox"
           checked={checked}
+          disabled={!since}
           onChange={(e) => onChecked(e.target.checked)}
           className="mt-0.5 h-4 w-4 accent-[#680000]"
         />
