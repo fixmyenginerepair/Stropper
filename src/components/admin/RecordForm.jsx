@@ -5,6 +5,7 @@ import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { allFields } from '@/lib/adminConfig';
 import { cached, limited } from '@/lib/limited';
+import { stampAddition, stampEdit } from '@/lib/bookChanges';
 
 export const inputClass =
   'mt-1 h-10 w-full rounded-lg border border-hair bg-white px-3 text-sm text-ink focus:border-oxblood focus:outline-none focus:ring-1 focus:ring-oxblood';
@@ -262,8 +263,8 @@ export default function RecordForm({ config, entityName, open, onOpenChange, rec
       const payload = fromForm(config, form, mode === 'edit' ? record : null);
       const entity = base44.entities[entityName];
       const saved = mode === 'edit' && record?.id
-        ? await limited(() => entity.update(record.id, payload))
-        : await limited(() => entity.create(payload));
+        ? await limited(() => entity.update(record.id, stampEdit(entityName, payload, record)))
+        : await limited(() => entity.create(stampAddition(entityName, payload)));
       await onSaved?.(saved || { ...record, ...payload });
       onOpenChange(false);
     } catch (err) {
