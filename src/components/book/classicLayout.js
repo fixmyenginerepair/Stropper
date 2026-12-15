@@ -118,16 +118,16 @@ async function loadSizes(urls, onProgress, isCancelled) {
 }
 
 /**
- * Lays out the whole book. Returns { catalogue: pages[], index: pages[], skipped, pictures }.
+ * Lays out the whole book. Returns { catalogue: pages[], index: pages[], skipped: names[], pictures }.
  * Each catalogue page is a list of { x, y, w, h, url, textY, caption } in mm.
  */
 export async function layoutClassicBook(items, { allPictures = true, onProgress, isCancelled = () => false } = {}) {
   const blocks = [];
-  let skipped = 0;
+  const skipped = [];
   for (const s of items) {
     const pics = (s.images || []).filter(Boolean);
     if (!pics.length) {
-      skipped += 1;
+      skipped.push(s.name || 'Untitled');
       continue;
     }
     (allPictures ? pics.slice(0, 4) : pics.slice(0, 1)).forEach((url, k) => blocks.push({ s, url, extra: k > 0 }));
@@ -156,7 +156,7 @@ export async function layoutClassicBook(items, { allPictures = true, onProgress,
   for (const block of blocks) {
     const size = sizes.get(block.url);
     if (!size) {
-      if (!block.extra) skipped += 1;
+      if (!block.extra) skipped.push(block.s.name || 'Untitled');
       continue;
     }
     const portrait = size.h > size.w;
