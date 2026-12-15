@@ -98,6 +98,11 @@
     "description": {
       "type": "string"
     },
+    "edited_date": {
+      "description": "Last day the printed details or photos changed (set by the site on save; used for book supplements)",
+      "format": "date",
+      "type": "string"
+    },
     "editors_note": {
       "description": "Editors field from the old database",
       "type": "string"
